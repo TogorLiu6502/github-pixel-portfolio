@@ -1,6 +1,11 @@
 export type CardId = 'CARD_01' | 'CARD_02' | 'CARD_03';
 
-export type ContentLinkKind = 'github' | 'email' | 'resume' | 'linkedin';
+export type ContentLinkKind =
+  | 'github'
+  | 'email'
+  | 'resume'
+  | 'linkedin'
+  | 'readme';
 
 export type ContentLink = Readonly<{
   kind: ContentLinkKind;
@@ -17,19 +22,29 @@ export type Content = Readonly<{
   links: readonly ContentLink[];
 }>;
 
-/** Replace the example destinations with the portfolio owner's real links. */
+/** Public-safe portfolio copy and destinations. */
 export const CARD_CONTENT: Readonly<Record<CardId, Content>> = {
   CARD_01: {
     id: 'CARD_01',
-    eyebrow: 'PLACEHOLDER / PROJECT',
-    title: '项目卡片一',
-    description: '这里放置一个代表性项目的简短介绍。',
-    body: ['项目背景与目标待补充。', '技术亮点与成果待补充。'],
+    eyebrow: 'PRIVATE PROJECT / TELEGRAM AI',
+    title: 'TGwaterer',
+    description:
+      '基于 Telethon + Ollama 的本地 Telegram 群聊助手，只监听明确配置的群聊，由本地模型生成简短中文回复。',
+    body: [
+      '按群隔离最近 10 条上下文，并通过防抖、任务去重和独立限流降低刷屏与重复发送。',
+      '支持 --dry-run、本地风格库、结果过期静默与回归测试。项目不内置 API 凭据、session、目标群信息或聊天语料。',
+      '这是私有仓库；公开页面只展示项目摘要，源代码需授权后访问。',
+    ],
     links: [
       {
         kind: 'github',
-        label: 'GitHub',
+        label: 'Private GitHub',
         href: 'https://github.com/TogorLiu6502/TGwaterer',
+      },
+      {
+        kind: 'readme',
+        label: 'README',
+        href: 'https://github.com/TogorLiu6502/TGwaterer#readme',
       },
     ],
   },
