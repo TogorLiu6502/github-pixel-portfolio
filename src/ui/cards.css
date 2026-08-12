@@ -1,0 +1,383 @@
+.pixel-card-overlay {
+  --pixel-card-bg: #101827;
+  --pixel-card-panel: #151f32;
+  --pixel-card-ink: #f5f0dc;
+  --pixel-card-muted: #a8b4c7;
+  --pixel-card-gold: #f2c75c;
+  --pixel-card-gold-bright: #fff0a8;
+  --pixel-card-shadow: #05070d;
+  --pixel-card-duration: 480ms;
+
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center end;
+  box-sizing: border-box;
+  padding: clamp(24px, 5vw, 72px);
+  overflow: auto;
+  isolation: isolate;
+  background: rgba(3, 7, 15, 0.7);
+  backdrop-filter: blur(2px) saturate(0.8);
+  color: var(--pixel-card-ink);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 180ms ease;
+}
+
+.pixel-card-overlay::before,
+.pixel-card-overlay::after {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  content: "";
+}
+
+/* CRT scanlines and a soft edge vignette keep the game world visible behind
+   the overlay while giving the card layer its own display texture. */
+.pixel-card-overlay::before {
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.04) 0,
+    rgba(255, 255, 255, 0.04) 1px,
+    transparent 1px,
+    transparent 4px
+  );
+  mix-blend-mode: screen;
+  opacity: 0.5;
+  animation: pixel-card-scanlines 7s steps(14, end) infinite;
+}
+
+.pixel-card-overlay::after {
+  background: radial-gradient(
+    ellipse at center,
+    transparent 42%,
+    rgba(0, 0, 0, 0.34) 100%
+  );
+}
+
+.pixel-card-overlay.is-open,
+.pixel-card-overlay.is-closing {
+  visibility: visible;
+  pointer-events: auto;
+  opacity: 1;
+}
+
+.pixel-card-shell {
+  position: relative;
+  display: flex;
+  width: min(50vw, 720px);
+  margin-right: clamp(12px, 4vw, 52px);
+  max-height: min(78vh, 680px);
+  flex-direction: column;
+  box-sizing: border-box;
+  overflow: hidden;
+  border: 4px solid #080b13;
+  outline: 2px solid var(--pixel-card-gold);
+  outline-offset: -8px;
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.045), transparent 34%),
+    var(--pixel-card-panel);
+  box-shadow:
+    0 0 0 2px rgba(255, 239, 155, 0.28),
+    10px 12px 0 var(--pixel-card-shadow),
+    0 0 34px rgba(242, 199, 92, 0.17);
+  clip-path: polygon(
+    0 12px,
+    12px 12px,
+    12px 0,
+    calc(100% - 12px) 0,
+    calc(100% - 12px) 12px,
+    100% 12px,
+    100% calc(100% - 12px),
+    calc(100% - 12px) calc(100% - 12px),
+    calc(100% - 12px) 100%,
+    12px 100%,
+    12px calc(100% - 12px),
+    0 calc(100% - 12px)
+  );
+  color: var(--pixel-card-ink);
+  font-family: "Courier New", Courier, monospace;
+  image-rendering: pixelated;
+  isolation: isolate;
+}
+
+/* Moving gold band: steps() keeps the shimmer intentionally pixel-like. */
+.pixel-card-shell::before {
+  position: absolute;
+  inset: -35% -45%;
+  z-index: 2;
+  pointer-events: none;
+  content: "";
+  background: linear-gradient(
+    112deg,
+    transparent 42%,
+    rgba(255, 240, 168, 0.03) 45%,
+    rgba(255, 240, 168, 0.35) 49%,
+    rgba(255, 255, 255, 0.08) 52%,
+    transparent 57%
+  );
+  mix-blend-mode: screen;
+  opacity: 0.75;
+  animation: pixel-card-shimmer 4.6s steps(18, end) infinite;
+}
+
+.pixel-card-shell::after {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  content: "";
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 3px,
+    rgba(0, 0, 0, 0.13) 3px,
+    rgba(0, 0, 0, 0.13) 4px
+  );
+  opacity: 0.42;
+}
+
+.pixel-card-overlay.is-open .pixel-card-shell {
+  animation: pixel-card-enter var(--pixel-card-duration) cubic-bezier(
+      0.19,
+      1.22,
+      0.35,
+      1
+    ) both;
+}
+
+.pixel-card-overlay.is-closing .pixel-card-shell {
+  animation: pixel-card-exit var(--pixel-card-duration) cubic-bezier(
+      0.55,
+      0.05,
+      0.7,
+      0.2
+    ) both;
+}
+
+.pixel-card-header {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  min-height: 64px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  box-sizing: border-box;
+  padding: 16px 20px 14px 24px;
+  border-bottom: 2px solid rgba(242, 199, 92, 0.6);
+  background: linear-gradient(
+    to right,
+    rgba(242, 199, 92, 0.13),
+    rgba(242, 199, 92, 0.02) 64%,
+    transparent
+  );
+}
+
+.pixel-card-title {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--pixel-card-gold-bright);
+  font-size: clamp(0.78rem, 1.45vw, 1.05rem);
+  font-weight: 700;
+  letter-spacing: 0.11em;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-overflow: ellipsis;
+  text-shadow: 2px 2px 0 #271d0b, 0 0 12px rgba(242, 199, 92, 0.48);
+  text-transform: uppercase;
+}
+
+.pixel-card-close {
+  position: relative;
+  z-index: 4;
+  display: grid;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  place-items: center;
+  box-sizing: border-box;
+  border: 3px solid #080b13;
+  border-radius: 0;
+  background: #26344b;
+  box-shadow:
+    inset 0 0 0 2px rgba(255, 255, 255, 0.09),
+    3px 3px 0 #080b13;
+  color: var(--pixel-card-gold-bright);
+  cursor: pointer;
+  font: 700 1.35rem/1 "Courier New", Courier, monospace;
+  text-shadow: 2px 2px 0 #16100a;
+  transition:
+    background 100ms steps(2, end),
+    color 100ms steps(2, end),
+    transform 100ms steps(2, end);
+}
+
+.pixel-card-close:hover {
+  background: #725627;
+  color: #ffffff;
+  transform: translate(-1px, -1px);
+}
+
+.pixel-card-close:active {
+  box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.22), 1px 1px 0 #080b13;
+  transform: translate(2px, 2px);
+}
+
+.pixel-card-close:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 3px;
+}
+
+.pixel-card-content {
+  position: relative;
+  z-index: 3;
+  min-height: 0;
+  overflow: auto;
+  box-sizing: border-box;
+  padding: clamp(24px, 4vw, 44px);
+  color: var(--pixel-card-ink);
+  font-size: clamp(0.95rem, 1.35vw, 1.1rem);
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+  scrollbar-color: var(--pixel-card-gold) #0b101b;
+  scrollbar-width: thin;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.65);
+  white-space: pre-wrap;
+}
+
+.pixel-card-content > :first-child {
+  margin-top: 0;
+}
+
+.pixel-card-content > :last-child {
+  margin-bottom: 0;
+}
+
+.pixel-card-content a {
+  color: var(--pixel-card-gold-bright);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+.pixel-card-content :where(h1, h2, h3, h4) {
+  color: var(--pixel-card-gold-bright);
+  line-height: 1.35;
+  text-shadow: 2px 2px 0 #271d0b;
+}
+
+.pixel-card-content :where(code, pre) {
+  border: 1px solid rgba(242, 199, 92, 0.45);
+  background: rgba(4, 8, 16, 0.55);
+  color: #fbe8a1;
+  font-family: "Courier New", Courier, monospace;
+}
+
+.pixel-card-content code {
+  padding: 0.1em 0.35em;
+}
+
+.pixel-card-content pre {
+  overflow: auto;
+  padding: 16px;
+  white-space: pre;
+}
+
+@keyframes pixel-card-enter {
+  0% {
+    filter: brightness(0.72) saturate(0.72);
+    opacity: 0;
+    transform: translate3d(22vw, 9vh, 0) rotate(10deg) scale(0.72);
+  }
+
+  54% {
+    filter: brightness(1.1) saturate(1.05);
+    opacity: 1;
+    transform: translate3d(-1.4%, -1%, 0) rotate(-1.6deg) scale(1.045);
+  }
+
+  76% {
+    transform: translate3d(0.6%, 0.3%, 0) rotate(0.65deg) scale(0.985);
+  }
+
+  100% {
+    filter: none;
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotate(0) scale(1);
+  }
+}
+
+@keyframes pixel-card-exit {
+  0% {
+    filter: brightness(1) saturate(1);
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotate(0) scale(1);
+  }
+
+  100% {
+    filter: brightness(0.5) saturate(0.65);
+    opacity: 0;
+    transform: translate3d(4vw, 24vh, 0) rotate(8deg) scale(0.76);
+  }
+}
+
+@keyframes pixel-card-shimmer {
+  0%,
+  24% {
+    transform: translate3d(-38%, 0, 0);
+  }
+
+  64%,
+  100% {
+    transform: translate3d(38%, 0, 0);
+  }
+}
+
+@keyframes pixel-card-scanlines {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(4px);
+  }
+}
+
+@media (max-width: 640px) {
+  .pixel-card-overlay {
+    padding: 16px;
+    place-items: center;
+  }
+
+  .pixel-card-shell {
+    width: 100%;
+    margin-right: 0;
+    max-height: 84vh;
+  }
+
+  .pixel-card-header {
+    min-height: 58px;
+    padding: 13px 16px 12px 18px;
+  }
+
+  .pixel-card-content {
+    padding: 22px 18px 26px;
+    font-size: 0.98rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pixel-card-overlay::before,
+  .pixel-card-shell::before {
+    animation: none;
+  }
+
+  .pixel-card-overlay.is-open .pixel-card-shell,
+  .pixel-card-overlay.is-closing .pixel-card-shell {
+    animation-duration: 1ms;
+  }
+}

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#04030a" />
+    <title>Night Signal // Interactive Portfolio</title>
+  </head>
+  <body>
+    <main id="app" aria-label="Night Signal interactive portfolio">
+      <div id="game" aria-hidden="true"></div>
+      <div id="intro-overlay" aria-hidden="true"></div>
+      <div id="transition-overlay" aria-hidden="true"></div>
+      <div id="ui-root"></div>
+      <div class="crt-overlay" aria-hidden="true"></div>
+      <div class="hud" aria-live="polite">
+        <span class="hud__signal">NIGHT SIGNAL</span>
+        <span class="hud__hint">MOVE: MOUSE X&nbsp;&nbsp; / &nbsp;&nbsp;JUMP: CLICK</span>
+      </div>
+      <p class="touch-message">Best experienced with a mouse.</p>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
